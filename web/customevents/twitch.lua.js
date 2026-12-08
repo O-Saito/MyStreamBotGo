@@ -152,6 +152,12 @@ export default (funcs) => {
         const action = data?.payload?.event?.action || 'alguma ação';
         fs.addEventMessage(`<span><span class="user">${userName}</span> foi moderado (${action}) por ${moderator}!</span>`);
     });
+    w.onTwitch("channel.chat.notification", (data) => {
+        const event = data?.payload?.event;
+        if (!event) return;
+        if (event?.broadcaster_user_id != streams.twitch.data?.userId) return;
+        fs.addEventMessage(event?.system_message || 'evento de chat');
+    });
     w.onTwitch("channel.channel_points_custom_reward_redemption.add", (data) => {
         const userName = data?.payload?.event?.user_name;
         const rewardTitle = data?.payload?.event?.reward?.title || 'uma recompensa';

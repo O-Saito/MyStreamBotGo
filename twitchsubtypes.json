@@ -1,5 +1,6 @@
 {
     "automod.message.hold": {"version": 2, "requires": "moderator:manage:automod"},
+    "channel.chat.notification": {"requires": "user:read:chat"},
     "channel.follow": {"version": 2, "requires": "moderator:read:followers"},
     "channel.shared_chat.begin":  {},
 	"channel.shared_chat.update": {},

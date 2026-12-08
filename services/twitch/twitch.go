@@ -486,6 +486,8 @@ func reader(ctx context.Context) {
 	}
 }
 
+var lineBreakReplacer = strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ")
+
 func writer(ctx context.Context) {
 	helpers.Log(helpers.INFO, "Started twitch writer!")
 
@@ -495,13 +497,14 @@ func writer(ctx context.Context) {
 			helpers.Logf(helpers.INFO, "[TWITCH] Reader stopped by context")
 			return
 		case msg := <-MsgQueue:
+			chatText := lineBreakReplacer.Replace(msg.Text)
 			if msg.MessageToReply != "" {
-				text := fmt.Sprintf("@reply-parent-msg-id=%s PRIVMSG #%s :%s", msg.MessageToReply, msg.Channel, msg.Text)
+				text := fmt.Sprintf("@reply-parent-msg-id=%s PRIVMSG #%s :%s", msg.MessageToReply, msg.Channel, chatText)
 				helpers.Printf(helpers.Yellow, "[TWITCH REPLY] %s", text)
 				fmt.Fprintf(Conn, "%s\r\n", text)
 				continue
 			}
-			fmt.Fprintf(Conn, "PRIVMSG #%s :%s\r\n", msg.Channel, msg.Text)
+			fmt.Fprintf(Conn, "PRIVMSG #%s :%s\r\n", msg.Channel, chatText)
 		}
 	}
 }

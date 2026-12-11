@@ -38,7 +38,10 @@ cp -r docs              "$BUILD_DIR/"
 #cp -r logs              "$BUILD_DIR/"
 
 # Remove example files listed in release_exclude_list.txt (not meant for production)
-while IFS= read -r line; do
+# Strip CR so CRLF-formatted lists also work; the `|| [ -n "$line" ]` guard keeps
+# the last entry when the file has no trailing newline.
+while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$'\r'}"
     case "$line" in \#*|"") continue ;; esac
     rm -f "$BUILD_DIR/$line"
 done < release_exclude_list.txt

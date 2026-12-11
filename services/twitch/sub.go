@@ -197,7 +197,12 @@ var messageHandlers = map[string]func(map[string]any, map[string]any){
 		case "stream.online":
 			user := globals.GetState().GetTwitchUser()
 			if user.StreamDetails == nil {
-				user.StreamDetails, _ = GetStreamData(user.UserID)
+				var err error
+				user.StreamDetails, err = GetStreamData(user.UserID)
+				if err != nil {
+					helpers.Logf(helpers.ERROR, "[Twitch EventSub] notification: failed to fetch stream data: %v", err)
+					return
+				}
 				globals.GetState().SetTwitchStreamDetails(*user.StreamDetails)
 				return
 			}

@@ -6,6 +6,7 @@ import (
 	tf "MyStreamBot/services/twitch/fetch"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -249,7 +250,7 @@ func GetStreamData(id string) (*globals.TwitchStreamData, error) {
 	}
 	if len(u.Data) == 0 {
 		helpers.Logf(helpers.ERROR, "[TWITCH] No stream data on GetStreamData: id=%s", id)
-		return nil, nil
+		return nil, errors.New("no stream data returned")
 	}
 	return &u.Data[0], nil
 }
